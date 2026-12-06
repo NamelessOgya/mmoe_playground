@@ -36,6 +36,20 @@ docker compose run --rm app python <script.py>
 docker compose run --rm app bash
 ```
 
+## データセット生成
+
+Two-Tower 向けの合成マルチタスクデータセットを `./data` 配下に生成します。アルゴリズム仕様・プリセット詳細・カスタム YAML 実行方法は [dataset_generation/README.md](./dataset_generation/README.md) を参照してください。
+
+```bash
+# 全プリセット（6 種類）を ./data 配下に生成
+docker compose run --rm --user "$(id -u):$(id -g)" app \
+  python -m dataset_generation.generate --all-presets --output-dir data
+
+# 単体・結合テストの実行
+docker compose run --rm app \
+  python -m unittest discover -s dataset_generation/test -v
+```
+
 ## 対象モデル：MoE 系統の進化と差分の変遷
 
 **MMoE (2018)** を起点に、MoE 系統の 9 論文は「どのレイヤーで何がボトルネックになっているか」を段階的に掘り下げながら、以下のように差分を積み上げて進化しています。

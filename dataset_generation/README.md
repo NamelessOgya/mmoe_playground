@@ -102,3 +102,65 @@ $$y_k(u, i) = \mathbb{I}\!\left(z_k(u, i) + \epsilon_k > \tau_k\right), \qquad \
    - モデル側の共有 Embedding 次元が真の潜在次元に対して過剰に大きいと、1 本の共有 Embedding 内にタスク別空間を自力でパッキングできてしまい、Embedding 分離の差が出にくくなります。共有 Embedding の容量がタイトな条件と余裕のある条件の双方を確認すると挙動が明瞭になります。
 3. **Train / Val / Test の分割**
    - ID Embedding を学習する設定のため、同一ペア $(u, i)$ のリークを防ぎつつ、原則として学習データに出現する `user_id` / `item_id` が評価データにも含まれる（Warm-start）ようにランダムまたは時系列擬似分割を行います。
+
+---
+
+## 実行方法
+
+リポジトリルートから Docker 経由で実行します（生成ファイルの所有者をホストユーザーに合わせるため `--user "$(id -u):$(id -g)"` の付与を推奨）。
+
+### 1. プリセットデータセットの生成
+
+```bash
+# 全プリセット（6 種類）を一括生成 → ./data/<preset_name>/
+docker compose run --rm --user "$(id -u):$(id -g)" app \
+  python -m dataset_generation.generate --all-presets --output-dir data
+
+# 単一プリセットのみ生成（corr_high / corr_zero / corr_neg / imbalanced_pr / hierarchical_4task / stem_comparable）
+docker compose run --rm --user "$(id -u):$(id -g)" app \
+  python -m dataset_generation.generate --preset corr_neg --output-dir data
+
+# サンプル数・ユーザー数・アイテム数・シードを上書きして生成
+docker compose run --rm --user "$(id -u):$(id -g)" app \
+  python -m dataset_generation.generate \
+    --preset imbalanced_pr \
+    --num-users 5000 \
+    --num-items 2000 \
+    --num-samples 200000 \
+    --seed 123 \
+    --output-dir data
+```
+
+### 2. YAML 設定ファイルによるカスタム生成
+
+`DatasetConfig` の各項目を記述した YAML ファイルを用意し、`--config` で指定します。
+
+```bash
+docker compose run --rm --user "$(id -u):$(id -g)" app \
+  python -m dataset_generation.generate --config path/to/config.yaml --output-dir data
+```
+
+### 3. 出力ファイル構成と読み込み方法
+
+`./data/<dataset_name>/` 配下に以下が出力されます。
+
+- `train.npz` / `val.npz` / `test.npz` — `user_id`, `item_id`, `topic_id`, `labels`（任意で `u_dense`, `i_dense`）
+- `metadata.json` — 生成設定、校正バイアス／閾値、実測正例率、実測潜在相関／ラベル相関、Warm-start カバー率、Comparable 統計
+
+```python
+from dataset_generation import load_dataset
+
+splits, metadata = load_dataset("data/corr_neg")
+train_user_ids = splits["train"]["user_id"]
+train_labels = splits["train"]["labels"]
+```
+
+### 4. テストの実行
+
+単体テスト（`dataset_generation/test/test_unit.py`）と結合テスト（`dataset_generation/test/test_integration.py`）を実行します。
+
+```bash
+docker compose run --rm app \
+  python -m unittest discover -s dataset_generation/test -v
+```
+
