@@ -10,6 +10,32 @@ MMoE (Multi-gate Mixture-of-Experts) を起点とした各世代のマルチタ�
 - タスク間相関が低い条件や正例率に偏りがある条件で、負の転移（シーソー現象）や Expert Collapse がどう変化するか
 - 世代ごとのアーキテクチャ差分（ゲート正則化、共有/固有分離、スパース選択、Embedding 分離、階層化など）が挙動にどう効くか
 
+## 環境構築（Docker）
+
+RTX 5090（`sm_120` / CUDA 12.8）対応の PyTorch コンテナを使用します。
+
+### 前提
+- Docker / Docker Compose
+- NVIDIA Container Toolkit（GPU パススルーが有効であること）
+
+### ビルド・動作確認
+```bash
+# イメージのビルド
+docker compose build
+
+# GPU 動作確認
+docker compose run --rm app python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+### 実行方法
+```bash
+# スクリプトを実行
+docker compose run --rm app python <script.py>
+
+# 対話シェルを起動
+docker compose run --rm app bash
+```
+
 ## 対象モデル：MoE 系統の進化と差分の変遷
 
 **MMoE (2018)** を起点に、MoE 系統の 9 論文は「どのレイヤーで何がボトルネックになっているか」を段階的に掘り下げながら、以下のように差分を積み上げて進化しています。

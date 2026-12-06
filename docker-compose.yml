@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: mmoe-playground:latest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    ipc: host
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
