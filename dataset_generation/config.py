@@ -16,7 +16,7 @@ class DatasetConfig:
     num_users: int = 2000
     num_items: int = 1000
     num_topics: int = 8
-    num_samples: int = 100_000
+    num_samples: int = 400_000
     latent_dim: int = 16
     num_tasks: int = 2
     correlation_matrix: list[list[float]] = field(
@@ -32,9 +32,9 @@ class DatasetConfig:
     dense_noise_std: float = 0.3
     cascade_parent: list[int | None] | None = None
     entity_bias_std: float = 0.0
-    train_ratio: float = 0.8
-    val_ratio: float = 0.1
-    test_ratio: float = 0.1
+    train_ratio: float = 0.70
+    val_ratio: float = 0.15
+    test_ratio: float = 0.15
     seed: int = 42
 
     def __post_init__(self) -> None:
