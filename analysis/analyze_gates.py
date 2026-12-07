@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
+from PIL import Image
 
 from dataset_generation import load_dataset
 from models import build_model
@@ -171,6 +172,15 @@ def compute_detailed_gate_stats(
     return stats
 
 
+def _save_compact_png(fig: plt.Figure, out_path: Path, dpi: int = 105, colors: int = 128) -> None:
+    """Save a crisp, GitHub-friendly compact indexed PNG."""
+    fig.savefig(out_path, dpi=dpi)
+    plt.close(fig)
+    with Image.open(out_path) as img:
+        quantized = img.convert("RGB").quantize(colors=colors, method=Image.Quantize.FASTOCTREE)
+        quantized.save(out_path, format="PNG", optimize=True, compress_level=9)
+
+
 def plot_task_expert_heatmaps(
     mean_gates_map: dict[tuple[str, str], np.ndarray],
     target_datasets: list[str],
@@ -209,8 +219,7 @@ def plot_task_expert_heatmaps(
         fontsize=13,
         fontweight="bold",
     )
-    fig.savefig(out_path, dpi=160)
-    plt.close(fig)
+    _save_compact_png(fig, out_path)
 
 
 def plot_input_dependence_and_collapse(metrics_df: pd.DataFrame, out_path: Path) -> None:
@@ -258,8 +267,7 @@ def plot_input_dependence_and_collapse(metrics_df: pd.DataFrame, out_path: Path)
     axes[2].grid(True, axis="y", alpha=0.3)
 
     fig.suptitle("Runtime Gate Health: Utilization, Collapse, and Input/Topic Sensitivity", fontsize=13, fontweight="bold")
-    fig.savefig(out_path, dpi=160)
-    plt.close(fig)
+    _save_compact_png(fig, out_path)
 
 
 def plot_4task_similarity_blocks(
@@ -313,8 +321,7 @@ def plot_4task_similarity_blocks(
         fontsize=13,
         fontweight="bold",
     )
-    fig.savefig(out_path, dpi=160)
-    plt.close(fig)
+    _save_compact_png(fig, out_path)
 
 
 def plot_expert_role_breakdown(metrics_df: pd.DataFrame, out_path: Path) -> None:
@@ -345,8 +352,7 @@ def plot_expert_role_breakdown(metrics_df: pd.DataFrame, out_path: Path) -> None
         fontsize=13,
         fontweight="bold",
     )
-    fig.savefig(out_path, dpi=160)
-    plt.close(fig)
+    _save_compact_png(fig, out_path)
 
 
 def main() -> None:
